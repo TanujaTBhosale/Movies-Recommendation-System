@@ -1,9 +1,7 @@
 
 import streamlit as st
 import pandas as pd
-
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+import joblib
 
 
 # -------------------------------
@@ -24,32 +22,32 @@ st.write("Find movies similar to your favourite movie!")
 # 2. Load Dataset
 # -------------------------------
 
-df=pd.read_csv("movies.csv")
+@st.cache_data
+def load_data():
+    df = pd.read_csv("movies.csv")
+    return df
+
+df = load_data()
 
 
 # -------------------------------
-# 3. TF-IDF Vectorization
+# 3. Load Cosine Similarity Matrix
 # -------------------------------
 
-tfidf=TfidfVectorizer(max_features=500,ngram_range=(1,2))
+@st.cache_resource
+def load_similarity():
+    similarity = joblib.load("cosine_similarity.pkl")
+    return similarity
 
-tfidf_matrix=tfidf.fit_transform(df["tags"])
-
-
-# -------------------------------
-# 4. Cosine Similarity
-# -------------------------------
-
-similarity=cosine_similarity(tfidf_matrix)
-
+cosine_sim = load_similarity()
 
 # -------------------------------
-# 5. Recommendation Function
+# 4. Recommendation Function
 # -------------------------------
 
 def recommend(item_name, top_n=5):
     index = df[df['title'] == item_name].index[0]
-    scores = list(enumerate(similarity[index]))
+    scores = list(enumerate(cosine_sim[index]))
     scores = sorted(scores, key=lambda x: x[1], reverse=True)
     scores = scores[1:top_n+1]
     recommendations = []
