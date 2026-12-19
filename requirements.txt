@@ -1,4 +1,8 @@
+
 streamlit==1.67.0
 pandas==2.2.2
 numpy==1.26.4
 scikit-learn==1.9.1
+scipy==1.17.1
+nltk==3.10.4
+
